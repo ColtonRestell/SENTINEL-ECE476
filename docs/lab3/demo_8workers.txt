@@ -1,0 +1,17 @@
+SENTINEL Part 3 — worker threads, unprotected
+  workers         8
+  policy          priority
+  sensors started 4 of 4
+  log detail      full (every step: R6 and story vi)
+
+
+run stopped after 20001 ms
+
+  reports read      16923
+  queued            16923
+  queue says        18446744073708634410 reports still wait, in a queue of 8192
+
+  THE WORKERS DID NOT STOP. Two of them took one report away from the
+  count at the same instant, so the count no longer matches the queue.
+  It never reaches 0, so the drain never ends. The track picture is not
+  written: the workers still hold it. This is R4, and Lab 4 answers it.

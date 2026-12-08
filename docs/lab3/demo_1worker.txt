@@ -1,0 +1,37 @@
+SENTINEL Part 3 — worker threads, unprotected
+  workers         1
+  policy          priority
+  sensors started 4 of 4
+  log detail      full (every step: R6 and story vi)
+
+run complete in 19592 ms
+
+  reports read      21341
+  rejected          0 (0 of them on the wrong channel)
+  queued            21341 (dropped 0, queue full)
+  priority          2136 (the sensor's P)
+    NWS             392
+    AUR             98
+    AIS             980
+    SAT             19871
+
+  workers
+    worker 0        21341 processed
+
+  processed         21341 of 21341 queued
+  late              0 (waited past the 5000 ms deadline)
+  picture counted   21341 reports, 36 tracks (36 walked)
+
+  LOSS LEDGER
+    read from the sensors           21341
+      malformed, rejected               0
+      refused by the scheduler          0
+      dropped, the queue was full       0
+      dropped, past the deadline        0
+      still waiting in the queue        0
+      REACHED THE PICTURE           21341
+    -------------------------------------
+    accounted for                   21341   BALANCED
+    queue 8192 slots, deepest 9, 0 refused
+
+  shared data agrees this time (1 worker, or a lucky run)

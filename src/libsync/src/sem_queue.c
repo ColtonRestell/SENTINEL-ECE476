@@ -142,10 +142,41 @@ static int pop_after_shutdown(sem_queue_t *sq, pending_t *out)
  */
 int sem_queue_init(sem_queue_t *sq, size_t capacity)
 {
-    (void)sq;
-    (void)capacity;
-    errno = ENOSYS;
-    return -1;
+    if (sq == NULL || capacity == 0) {errno = EINVAL; return -1;}
+
+    memset(sq, 0, sizeof *sq);
+
+    if (queue_init(&sq->q, capacity) != 0) { return -1;}
+
+    int rc = pthread_mutex_init(&sq->lock, NULL);
+    if (rc != 0) {
+        queue_destroy(&sq->q);
+        errno = rc;
+        return -1;
+    }
+
+    if (sem_init(&sq->empty, 0, (unsigned)capacity) != 0) {
+        int saved = errno;
+
+        pthread_mutex_destroy(&sq->lock);
+        queue_destroy(&sq->q);
+
+        errno = saved;
+        return -1;
+    }
+
+    if (sem_init(&sq->full, 0, 0) != 0) {
+        int saved = errno;
+
+        sem_destroy(&sq->empty);
+        pthread_mutex_destroy(&sq->lock);
+        queue_destroy(&sq->q);
+
+        errno = saved;
+        return -1;
+    }
+
+    return 0;
 }
 
 /* sem_queue_destroy: free the queue.
@@ -157,7 +188,14 @@ int sem_queue_init(sem_queue_t *sq, size_t capacity)
  */
 void sem_queue_destroy(sem_queue_t *sq)
 {
-    (void)sq;
+    if (sq == NULL) {
+        return;
+    }
+
+    queue_destroy(&sq->q);
+    pthread_mutex_destroy(&sq->lock);
+    sem_destroy(&sq->empty);
+    sem_destroy(&sq->full);
 }
 
 /* sem_queue_push: put a copy of *p in; wait for a free slot when it is full.
@@ -176,11 +214,16 @@ void sem_queue_destroy(sem_queue_t *sq)
  */
 int sem_queue_push(sem_queue_t *sq, const pending_t *p)
 {
-    (void)sq;
-    (void)p;
-    (void)wait_for_slot;     /* step 2 calls it */
-    errno = ENOSYS;
-    return -1;
+    if (sq == NULL || p == NULL) { errno = EINVAL; return -1;}
+
+    if (wait_for_slot(sq) != 0) {return -1;}
+
+    pthread_mutex_lock(&sq->lock);
+    int rc = queue_push(&sq->q, p);
+    pthread_mutex_unlock(&sq->lock);
+    sem_post(&sq->full);
+
+    return rc;
 }
 
 /* sem_queue_pop: take the report at the head; wait while no report waits.
@@ -205,10 +248,19 @@ int sem_queue_push(sem_queue_t *sq, const pending_t *p)
  */
 int sem_queue_pop(sem_queue_t *sq, pending_t *out)
 {
-    (void)sq;
-    (void)out;
-    (void)is_shut_down;         /* step 3 calls it */
-    (void)pop_after_shutdown;   /* step 3 calls it */
-    errno = ENOSYS;
-    return -1;
+      if (sq == NULL || out == NULL) {errno = EINVAL; return -1;}
+
+    while (sem_wait(&sq->full) != 0) 
+    {
+        if (errno != EINTR) {return -1;}
+    }
+
+    if (is_shut_down(sq)) {return pop_after_shutdown(sq, out);}
+
+    pthread_mutex_lock(&sq->lock);
+    int got = queue_pop(&sq->q, out);
+    pthread_mutex_unlock(&sq->lock);
+    sem_post(&sq->empty);
+
+    return got;
 }

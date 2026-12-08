@@ -53,7 +53,7 @@ static void test_order(void)
     assert(queue_push(&q, &c) == 0);
     assert(queue_count(&q) == 3);
 
-    pending_t out;
+   pending_t out;
     assert(queue_pop(&q, &out) == 1);
     assert(strcmp(out.c.id, "A") == 0);
     assert(queue_pop(&q, &out) == 1);
@@ -72,7 +72,7 @@ static void test_full(void)
 {
    queue_t q;
    assert(queue_init(&q, 2) == 0);
-   pending_t a = make("A");
+    pending_t a = make("A");
     pending_t b = make("B");
     pending_t c = make("C");
     assert(queue_push(&q, &a) == 0);

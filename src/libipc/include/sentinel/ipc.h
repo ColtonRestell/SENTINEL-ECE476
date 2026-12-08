@@ -82,7 +82,7 @@ typedef struct {
  * The allocation fails, or capacity times the size of pending_t does not
  * fit in a size_t: -1 with ENOMEM. calloc() checks both.
  */
-int    queue_init(queue_t *q, size_t capacity);
+int queue_init(queue_t *q, size_t capacity);
 
 /* Free the slots. Set slots to NULL, and capacity and count to 0. head,
  * tail and the statistics stay. q == NULL does nothing. */

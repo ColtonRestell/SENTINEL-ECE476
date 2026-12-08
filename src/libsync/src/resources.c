@@ -61,13 +61,16 @@
  */
 int resources_acquire_both(resources_t *r, resource_id_t a, resource_id_t b)
 {
-    if(r == NULL || a == b || a < 0 || b < 0 || a >= RESOURCE_COUNT || b >= RESOURCE_COUNT) {errno = EINVAL; return -1;}
-        resource_id_t first  = (a < b) ? a : b;
-        resource_id_t second = (a < b) ? b : a;
-        pthread_mutex_lock(&r->locks[first]);
-        pthread_mutex_lock(&r->locks[second]);
-        r->acquisitions[first]++;
-        r->acquisitions[second]++;
+    if (r == NULL || a == b || a < 0 || b < 0 ||a >= RESOURCE_COUNT || b >= RESOURCE_COUNT) {errno = EINVAL; return -1;}
+
+    resource_id_t first  = (a < b) ? a : b;
+    resource_id_t second = (a < b) ? b : a;
+
+    pthread_mutex_lock(&r->locks[first]);
+    pthread_mutex_lock(&r->locks[second]);
+
+    r->acquisitions[first]++;
+    r->acquisitions[second]++;
 
     return 0;
 }
@@ -81,9 +84,11 @@ int resources_acquire_both(resources_t *r, resource_id_t a, resource_id_t b)
  */
 void resources_release_both(resources_t *r, resource_id_t a, resource_id_t b)
 {
-    if(r == NULL || a == b) {return;}
-        resource_id_t first  = (a < b) ? a : b;
-        resource_id_t second = (a < b) ? b : a;
-        pthread_mutex_lock(&r->locks[second]);
-        pthread_mutex_lock(&r->locks[first]);
+    if (r == NULL || a == b) {return;}
+
+    resource_id_t first  = (a < b) ? a : b;
+    resource_id_t second = (a < b) ? b : a;
+
+    pthread_mutex_unlock(&r->locks[second]);
+    pthread_mutex_unlock(&r->locks[first]);
 }

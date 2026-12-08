@@ -132,12 +132,10 @@ pool_t *pool_create_deadline(int n_workers, queue_t *q, track_t *t,
             p->workers[i].pool = p;
             p->workers[i].index = i;
             int rc = pthread_create(&p->tids[i], NULL, pool_worker_main,&p->workers[i]);
-            
-            if(rc != 0) {return start_failed(p, i, rc);}
+                if(rc != 0) {return start_failed(p, i, rc);}
         }
     
     if(log != NULL) {log_writef(log, LOG_SYSTEM,"worker pool started: %d workers, %d us, deadline %d ms",n_workers, service_us, late_ms);}
-
     return p;
 }
 

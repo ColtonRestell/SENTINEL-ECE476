@@ -1,0 +1,50 @@
+SENTINEL — surveillance operations centre
+  workers         8
+  processors      2 of 2
+  policy          priority
+  work per report 200 us
+  mission log     build/lab4.log
+  log detail      full (every step: R6 and story vi)
+  priority FIFO   /tmp/sentinel_priority.fifo
+
+  sensors started 4 of 4
+
+run complete in 20030 ms
+
+  reports read      21443
+  accepted          21443
+  rejected          0 (0 of them on the wrong channel)
+  priority          2147 (the sensor's P)
+  via priority FIFO 1
+    NWS             401
+    AUR             100
+    AIS             945
+    SAT             19996
+
+  workers processed 21443
+  late              0 (waited past the 5000 ms deadline)
+  refused as impossible 1 (speed 0, teleport 1, stale 0, future 0)
+  track picture     21442 reports, 37 tracks (37 walked)
+
+  LOSS LEDGER
+    read from the sensors           21443
+      malformed, rejected               0
+      refused by the scheduler          0
+      dropped, the queue was full       0   (never: the producer waits)
+      dropped, past the deadline        0
+      refused as impossible             1
+      still waiting in the queue        0
+      REACHED THE PICTURE           21442
+    -------------------------------------
+    accounted for                   21443   BALANCED
+    the queue made the centre wait 0 times, 0.0 ms in total
+    queue 8192 slots, deepest 5
+
+requirements
+  R1 four sensors, one may die     PASS (4 of 4 reported, 4 still running at the end)
+  R2 priority overtakes routine    PASS
+  R3 absorbs SAT at 2000/s         PASS (SAT sent 19996, 2000/s read while it sent)
+  R4 shared data stays exact       PASS (21443 processed = 21442 counted + 1 refused, 37 tracks = 37 walked)
+  R5 never freezes                 PASS (longest pause 94 ms, poll timeout 100 ms)
+  R6 every action timestamped      PASS (build/lab4.log)
+     detected 21443, priority 2147, worker started 21443, track updated 21442, alerts 1
